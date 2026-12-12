@@ -103,6 +103,7 @@ def test_vision_judge_falls_back_when_the_first_model_fails(monkeypatch):
                 {"id": "C1", "score": 3, "has": [], "missing": ["water"], "reason": "no water"}]
 
     monkeypatch.setattr(vision_judge, "_ask", fake_ask)
+    monkeypatch.setattr(config, "JUDGE_FALLBACK_MODEL", "backup/vision-model")
     usage = Usage()
     ranked = vision_judge.rank("forest", SearchSettings(), ["trees"], "", [candidate("1", "A"), candidate("2", "B")], usage)
     assert asked == [config.JUDGE_MODEL, config.JUDGE_FALLBACK_MODEL]
