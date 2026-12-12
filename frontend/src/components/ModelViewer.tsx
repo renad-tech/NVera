@@ -3,7 +3,7 @@
 
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Bounds, ContactShadows, Environment, Lightformer, OrbitControls, useGLTF, useProgress,
 } from "@react-three/drei";
@@ -95,6 +95,19 @@ export function Lights({ restyle }: { restyle: Restyle }) {
 // Loading & errors
 
 /** Plain DOM overlay (outside the canvas) - the loader store is global, so no <Html> needed. */
+/** Fog that starts just in front of the model wherever the camera is. <Bounds> moves the orthographic
+ *  camera far away to fit the model, so fixed fog distances could swallow the whole scene. */
+function DistanceFog({ color }: { color: string }) {
+  const fog = useRef<THREE.Fog>(null);
+  useFrame(({ camera }) => {
+    if (!fog.current) return;
+    const d = camera.position.length();  // the model stands at the origin
+    fog.current.near = Math.max(0.1, d - TARGET * 0.6);
+    fog.current.far = d + TARGET * 2.5;
+  });
+  return <fog ref={fog} attach="fog" args={[color, CAMERA_DISTANCE - 6, CAMERA_DISTANCE + 16]} />;
+}
+
 function Loader() {
   const { active, progress } = useProgress();
   if (!active) return null;
@@ -211,7 +224,7 @@ export default function ModelViewer({ url, restyle, className = "", handleRef, o
           className="cursor-grab active:cursor-grabbing"
         >
           <color attach="background" args={[restyle.sky]} />
-          {restyle.fog && <fog attach="fog" args={[restyle.sky, CAMERA_DISTANCE - 6, CAMERA_DISTANCE + 16]} />}
+          {restyle.fog && <DistanceFog color={restyle.sky} />}
           <Lights restyle={restyle} />
 
           <Suspense fallback={null}>
