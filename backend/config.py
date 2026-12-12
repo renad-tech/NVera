@@ -10,18 +10,22 @@ load_dotenv(ROOT / ".env")
 
 NEBIUS_API_URL = os.getenv("NEBIUS_API_URL", "https://api.tokenfactory.nebius.com/v1/")
 NEBIUS_API_KEY = os.getenv("NEBIUS_API_KEY", "")
-# Nemotron 3 Ultra for the reasoning-heavy step (scene analysis);
-# Nemotron 3 Nano for fast everyday calls (look edits) - ~16x cheaper, falls back to Ultra on error.
-NEMOTRON_MODEL = os.getenv("NEMOTRON_MODEL", "nvidia/Nemotron-3-Ultra-550b-a55b")
-RESTYLER_MODEL = os.getenv("RESTYLER_MODEL", "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B")
-# Quality Inspector: Nemotron 3 Super (NVIDIA) makes the final pick; Hermes 4 takes over if it fails.
-INSPECTOR_MODEL = os.getenv("INSPECTOR_MODEL", "nvidia/nemotron-3-super-120b-a12b")
-HERMES_MODEL = os.getenv("HERMES_MODEL", "NousResearch/Hermes-4-405B")
+# Nebius retired Nemotron 3 Ultra/Super/Nano and Hermes 4 on 2026-12-21, so every step now runs on
+# the Nemotron 3.5 family. Super VL does the reasoning-heavy steps (scene analysis, final pick);
+# Lightning does the quick look edits and backs up Super VL.
+NEMOTRON_MODEL = os.getenv("NEMOTRON_MODEL", "nvidia/Nemotron-3.5-Super-VL")
+RESTYLER_MODEL = os.getenv("RESTYLER_MODEL", "nvidia/Nemotron-3_5-Lightning")
+# Quality Inspector: makes the final pick; HERMES_MODEL (name kept for old .env files) takes over if it fails.
+INSPECTOR_MODEL = os.getenv("INSPECTOR_MODEL", "nvidia/Nemotron-3.5-Super-VL")
+HERMES_MODEL = os.getenv("HERMES_MODEL", "nvidia/Nemotron-3_5-Lightning")
 # Vision judge: compares all candidate previews in one call. NVIDIA's Nemotron 3.5 Super VL sees the
-# images; Kimi K2.6 takes over if it fails. Any OpenAI-compatible provider works - leave
-# JUDGE_BASE_URL / JUDGE_API_KEY empty to use Nebius.
+# images; JUDGE_FALLBACK_MODEL (empty = none) takes over if it fails. Any OpenAI-compatible provider
+# works - leave JUDGE_BASE_URL / JUDGE_API_KEY empty to use Nebius.
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "nvidia/Nemotron-3.5-Super-VL")
-JUDGE_FALLBACK_MODEL = os.getenv("JUDGE_FALLBACK_MODEL", "moonshotai/Kimi-K2.6")
+JUDGE_FALLBACK_MODEL = os.getenv("JUDGE_FALLBACK_MODEL", "")
+# The Nemotron 3.5 models "think" before answering and can spend the whole token budget on it, so
+# NVera asks them to answer directly.
+NO_THINKING_MODELS = {"nvidia/Nemotron-3.5-Super-VL", "nvidia/Nemotron-3_5-Lightning"}
 JUDGE_BASE_URL = os.getenv("JUDGE_BASE_URL", "")
 JUDGE_API_KEY = os.getenv("JUDGE_API_KEY", "")
 POLY_PIZZA_API_KEY = os.getenv("POLY_PIZZA_API_KEY", "")
@@ -45,6 +49,7 @@ PRICES = {
     "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": (0.06, 0.24),
     "NousResearch/Hermes-4-405B": (1.0, 3.0),
     "nvidia/Nemotron-3.5-Super-VL": (0.30, 0.90),
+    "nvidia/Nemotron-3_5-Lightning": (0.06, 0.24),
     "moonshotai/Kimi-K2.6": (0.95, 4.0),
 }
 

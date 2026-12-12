@@ -158,7 +158,7 @@ def run(prompt: str, settings: SearchSettings) -> Iterator[dict]:
         except Exception:
             log.warning("vision judge failed - the inspector will decide from metadata", exc_info=True)
 
-        yield step("inspect", "Nemotron Super is making the final call")
+        yield step("inspect", "Nemotron is making the final call")
         trace.begin("inspect", "Quality Inspector", config.INSPECTOR_MODEL)
         best = quality_checker.final_pick(
             prompt, settings, scene["must_have"], look, candidates, usage, facts=scene["research"]["answer"],
@@ -347,7 +347,7 @@ def run_mock(prompt: str, settings: SearchSettings) -> Iterator[dict]:
         ("research", "Tavily is researching what a palace really looks like"),
         ("search", "Searching Sketchfab, Poly Pizza and three.js for 'palace desert'"),
         ("inspect", "Nemotron VL is comparing 8 previews from Poly Pizza, Sketchfab"),
-        ("inspect", "Nemotron Super is making the final call"),
+        ("inspect", "Nemotron is making the final call"),
     ]:
         yield step(name, f"{msg} (mock)")
         time.sleep(0.7)

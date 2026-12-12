@@ -55,7 +55,7 @@ def _ask_once(model: str, system: str, user: str, usage: Usage, fast: bool) -> d
             response_format={"type": "json_object"},
             max_tokens=2000,
             temperature=0.2,
-            extra_body=NO_THINKING if fast else None,
+            extra_body=NO_THINKING if fast or model in config.NO_THINKING_MODELS else None,
         )
         usage.add(model, r.usage.prompt_tokens, r.usage.completion_tokens)
         text = r.choices[0].message.content or ""
